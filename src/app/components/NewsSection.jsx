@@ -6,8 +6,10 @@ import { useLanguage } from "@/context/lagnguageContext";
 import { getTranslatedValue } from "@/hooks/getTranslatedValue";
 import { newsUrl } from "@/utils/newsHelpers";
 import Link from "next/link";
+import { Skeleton } from "@/components/ui/skeleton";
+import { formatNewsTime, getNewsDate } from "@/utils/dateUtils";
 
-export default function NewsSection({ title, data = [] }) {
+export default function NewsSection({ title, data = [], loading = false }) {
   const { lang } = useLanguage();
 
   // ধরলাম data হচ্ছে array of news
@@ -15,7 +17,35 @@ export default function NewsSection({ title, data = [] }) {
 
   const sideNews = mainNews.slice(1, 5);
   const firstNews = mainNews[0];
-  console.log(firstNews);
+
+  if (loading) {
+    return (
+      <section className="max-w-7xl mx-auto px-4 py-10">
+        <Skeleton className="h-7 w-40 mb-6" />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+          <div className="lg:col-span-2 space-y-3">
+            <Skeleton className="w-full h-[260px]" />
+            <Skeleton className="h-6 w-3/4" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-5/6" />
+          </div>
+          <div className="space-y-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="flex gap-3">
+                <Skeleton className="w-24 h-16 flex-shrink-0" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-3 w-full" />
+                  <Skeleton className="h-3 w-2/3" />
+                  <Skeleton className="h-2 w-1/3" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="max-w-7xl mx-auto px-4 py-10">
       <SectionHeader title={title.title[lang]} />
@@ -28,7 +58,7 @@ export default function NewsSection({ title, data = [] }) {
               <Link href={newsUrl(firstNews)}>
                 <div className="relative w-full h-[260px]">
                   <Image
-                    src={firstNews?.featuredImage?.[0]}
+                    src={firstNews?.featuredImage?.[0] || "/noimg.jpg"}
                     alt={getTranslatedValue(firstNews?.title, lang)}
                     fill
                     className="object-cover rounded-md"
@@ -44,6 +74,10 @@ export default function NewsSection({ title, data = [] }) {
               <p className="text-gray-600 mt-2 text-sm line-clamp-3">
                 {getTranslatedValue(firstNews?.content, lang)}
               </p>
+
+              <p className="text-xs text-gray-500 mt-2">
+                {formatNewsTime(getNewsDate(firstNews), lang)}
+              </p>
             </div>
           )}
         </div>
@@ -54,7 +88,7 @@ export default function NewsSection({ title, data = [] }) {
             <div key={i} className="flex gap-3">
               <div className="relative w-24 h-16 flex-shrink-0">
                 <Image
-                  src={item?.featuredImage?.[0]}
+                  src={item?.featuredImage?.[0] || "/noimg.jpg"}
                   alt={getTranslatedValue(item?.title, lang)}
                   fill
                   className="object-cover rounded"
@@ -68,7 +102,9 @@ export default function NewsSection({ title, data = [] }) {
                   </h4>
                 </Link>
 
-                <p className="text-xs text-gray-500 mt-1">{item?.time || ""}</p>
+                <p className="text-xs text-gray-500 mt-1">
+                  {formatNewsTime(getNewsDate(item), lang)}
+                </p>
               </div>
             </div>
           ))}

@@ -4,8 +4,11 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/context/lagnguageContext";
 import { getNewsByCategory } from "@/service/newsApi";
-import { newsDisplayDate, newsUrl } from "@/utils/newsHelpers";
+import { newsUrl } from "@/utils/newsHelpers";
 import Link from "next/link";
+import { Skeleton } from "@/components/ui/skeleton";
+import { formatNewsTime, getNewsDate } from "@/utils/dateUtils";
+import { getTranslatedValue } from "@/hooks/getTranslatedValue";
 
 export default function NewsSection() {
   const [entertainment, setEntertainment] = useState([]);
@@ -36,7 +39,7 @@ export default function NewsSection() {
         setNational(nationalData?.data || []);
       } catch (error) {
         console.error(error);
-        setError("Failed to load news");
+        setError({ en: "Could not load news. Please refresh the page.", bn: "খবর লোড করা যায়নি। পেজটি রিফ্রেশ করুন।" });
       } finally {
         setLoading(false);
       }
@@ -59,12 +62,36 @@ export default function NewsSection() {
 
   if (loading) {
     return (
-      <div className="text-center py-10 text-lg font-semibold">Loading...</div>
+      <section className="max-w-7xl mx-auto px-4 py-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border border-gray-200">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="p-4 space-y-3 border-b lg:border-b-0 md:border-r">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-3 w-20" />
+              <Skeleton className="w-full h-[260px]" />
+              <Skeleton className="h-5 w-5/6" />
+            </div>
+          ))}
+        </div>
+        <div className="border-t my-5"></div>
+        <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 border border-gray-200">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="flex gap-4 p-4 md:border-r">
+              <Skeleton className="w-[110px] h-[90px] flex-shrink-0" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-2/3" />
+                <Skeleton className="h-3 w-1/3" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
     );
   }
 
   if (error) {
-    return <div className="text-center py-10 text-red-500">{error}</div>;
+    return <div className="text-center py-10 text-red-500">{error[lang]}</div>;
   }
 
   return (
@@ -79,11 +106,11 @@ export default function NewsSection() {
             {/* Category + Date */}
             <div className="mb-3">
               <p className="text-red-600 text-sm font-semibold">
-                {item?.category[lang] || item?.category}
+                {getTranslatedValue(item?.category, lang)}
               </p>
 
               <p className="text-xs text-gray-500">
-                {new Date(newsDisplayDate(item)).toLocaleDateString()}
+                {formatNewsTime(getNewsDate(item), lang)}
               </p>
             </div>
 
@@ -93,8 +120,8 @@ export default function NewsSection() {
               className="overflow-hidden"
             >
               <Image
-                src={item?.featuredImage[0]}
-                alt={item?.title}
+                src={item?.featuredImage?.[0] || "/noimg.jpg"}
+                alt={getTranslatedValue(item?.title, lang) || "news"}
                 width={600}
                 height={400}
                 className="w-full h-[260px] object-cover group-hover:scale-105 transition duration-300"
@@ -126,8 +153,8 @@ export default function NewsSection() {
             {/* Image */}
             <Link href={newsUrl(item)}>
               <Image
-                src={item?.featuredImage[0]}
-                alt={item?.title}
+                src={item?.featuredImage?.[0] || "/noimg.jpg"}
+                alt={getTranslatedValue(item?.title, lang) || "news"}
                 width={120}
                 height={100}
                 className="w-[110px] h-[90px] object-cover rounded-sm"
@@ -145,7 +172,7 @@ export default function NewsSection() {
               </Link>
 
               <p className="text-xs text-gray-500 mt-1">
-                {new Date(newsDisplayDate(item)).toLocaleDateString()}
+                {formatNewsTime(getNewsDate(item), lang)}
               </p>
             </div>
           </div>

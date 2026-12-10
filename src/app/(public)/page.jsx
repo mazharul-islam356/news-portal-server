@@ -1,7 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
 import BreakingTicker from "../components/news/BreakingTicker";
 import HeroSection from "../components/HeroBanner";
 import PoliticsPage from "../components/Politics";
@@ -93,23 +91,11 @@ export const bangladeshNewsHeadlines = [
   },
 ];
 export default function HomePage() {
-  const [news, setNews] = useState([]);
-
-  useEffect(() => {
-    api.get("/news").then((res) => setNews(res.data));
-  }, []);
-
-  const featured = news[0];
-
-  const trending = [...news]
-    .sort((a, b) => b.viewCount - a.viewCount)
-    .slice(0, 5);
-
   return (
     <div>
-      <BreakingTicker news={news.slice(0, 5)} />
+      <BreakingTicker />
 
-      <HeroSection featured={featured} />
+      <HeroSection />
       <AdBanner imageUrl="/1941257753831324090.jpg" />
       <LatestNews />
       <Buissness />

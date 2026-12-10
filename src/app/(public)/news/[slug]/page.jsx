@@ -178,7 +178,7 @@ export default function NewsDetailsPage() {
         {/* IMAGE */}
         <div className="mt-5 sm:mt-6 rounded-md overflow-hidden">
           <Image
-            src={news.featuredImage?.[0] || "/placeholder.jpg"}
+            src={news.featuredImage?.[0] || "/noimg.jpg"}
             width={1000}
             height={600}
             alt={news.title?.[lang]}
@@ -203,7 +203,7 @@ export default function NewsDetailsPage() {
             <Link key={item._id} href={newsUrl(item)}>
               <div className="flex gap-3 group cursor-pointer">
                 <Image
-                  src={item.featuredImage?.[0] || "/placeholder.jpg"}
+                  src={item.featuredImage?.[0] || "/noimg.jpg"}
                   width={120}
                   height={80}
                   className="w-24 sm:w-28 h-16 sm:h-20 object-cover rounded-sm"

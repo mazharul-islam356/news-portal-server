@@ -4,9 +4,10 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { getNewsByCategory } from "@/service/newsApi";
 import { getTranslatedValue } from "@/hooks/getTranslatedValue";
-import { newsDisplayDate, newsUrl } from "@/utils/newsHelpers";
+import { newsUrl } from "@/utils/newsHelpers";
 import { useLanguage } from "@/context/lagnguageContext";
 import Link from "next/link";
+import { formatNewsTime, getNewsDate } from "@/utils/dateUtils";
 
 export default function World() {
   const [world, setWorld] = useState([]);
@@ -25,7 +26,7 @@ export default function World() {
         setWorld(data);
       } catch (err) {
         console.error(err);
-        setError("Failed to load world news");
+        setError({ en: "Could not load world news. Please refresh the page.", bn: "বিশ্বের খবর লোড করা যায়নি। পেজটি রিফ্রেশ করুন।" });
       } finally {
         setLoading(false);
       }
@@ -71,7 +72,7 @@ export default function World() {
   // ---------------- ERROR ----------------
   if (error) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-10 text-red-500">{error}</div>
+      <div className="max-w-7xl mx-auto px-4 py-10 text-red-500">{error[lang]}</div>
     );
   }
 
@@ -106,15 +107,13 @@ export default function World() {
                   </Link>
 
                   <p className="text-[11px] sm:text-xs text-gray-500 mt-2">
-                    {news?.createdAt
-                      ? new Date(newsDisplayDate(news)).toLocaleDateString()
-                      : ""}
+                    {formatNewsTime(getNewsDate(news), lang)}
                   </p>
                 </div>
 
                 <Link href={newsUrl(news)}>
                   <Image
-                    src={news?.featuredImage?.[0] || "/placeholder.jpg"}
+                    src={news?.featuredImage?.[0] || "/noimg.jpg"}
                     width={120}
                     height={80}
                     alt={getTranslatedValue(news?.title, lang)}
@@ -132,7 +131,7 @@ export default function World() {
                 <div className="relative w-full h-52 sm:h-64 md:h-72">
                   <Link href={newsUrl(featured)}>
                     <Image
-                      src={featured?.featuredImage?.[0] || "/placeholder.jpg"}
+                      src={featured?.featuredImage?.[0] || "/noimg.jpg"}
                       fill
                       alt={getTranslatedValue(featured?.title, lang)}
                       className="rounded object-cover"
@@ -154,7 +153,7 @@ export default function World() {
                 </p>
 
                 <p className="text-xs text-gray-500 mt-2">
-                  {new Date(newsDisplayDate(featured)).toLocaleDateString()}
+                  {formatNewsTime(getNewsDate(featured), lang)}
                 </p>
               </Link>
             )}
@@ -175,13 +174,13 @@ export default function World() {
                   </Link>
 
                   <p className="text-[11px] sm:text-xs text-gray-500 mt-2">
-                    {new Date(newsDisplayDate(news)).toLocaleDateString()}
+                    {formatNewsTime(getNewsDate(news), lang)}
                   </p>
                 </div>
 
                 <Link href={newsUrl(news)}>
                   <Image
-                    src={news?.featuredImage?.[0] || "/placeholder.jpg"}
+                    src={news?.featuredImage?.[0] || "/noimg.jpg"}
                     width={120}
                     height={80}
                     alt={getTranslatedValue(news?.title, lang)}

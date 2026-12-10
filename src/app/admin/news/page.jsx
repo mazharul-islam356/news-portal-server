@@ -13,10 +13,29 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { getNewsByCategory } from "@/service/newsApi";
 import { newsUrl } from "@/utils/newsHelpers";
+import axios from "axios";
+import { toast } from "sonner";
 import Image from "next/image";
 import { Eye } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { formatFullDateTime, getErrorMessage } from "@/utils/dateUtils";
+
+const STATUS_STYLE = {
+  published: "bg-green-100 text-green-700",
+  scheduled: "bg-blue-100 text-blue-700",
+  draft: "bg-gray-200 text-gray-700",
+};
+
+const statusLabel = (item) => {
+  if (item.status === "draft") return "Draft";
+  if (item.publishedAt && new Date(item.publishedAt) > new Date())
+    return "Scheduled";
+  return "Published";
+};
+
+const slugify = (str = "") =>
+  str.toLowerCase().replace(/&/g, "").replace(/\s+/g, "-").replace(/-+/g, "-");
 
 const categoriesList = [
   { name: { bn: "বাংলাদেশ", en: "Bangladesh" }, slug: "bangladesh" },
@@ -45,56 +64,58 @@ const categoriesList = [
 ];
 
 export default function NewsList() {
-  const [news, setNews] = useState([]);
+  const [allNews, setAllNews] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [loading, setLoading] = useState(true);
+  const [deletingId, setDeletingId] = useState(null);
 
-  const normalizeNews = (data) => {
-    return (data || []).map((item) => ({
-      ...item,
-      category:
-        typeof item.category === "object"
-          ? item.category?.en || item.category?.bn
-          : item.category,
-    }));
-  };
-
-  const fetchNews = async (category = "all") => {
+  const fetchNews = async () => {
     try {
-      if (category === "all") {
-        const allData = await Promise.all(
-          categoriesList.map((cat) => getNewsByCategory(cat.slug, "en")),
-        );
-
-        const merged = allData.flatMap((r) => r?.data || r || []);
-        setNews(normalizeNews(merged));
-      } else {
-        const res = await getNewsByCategory(category, "en");
-        const data = res?.data || res;
-        setNews(normalizeNews(data));
-      }
+      setLoading(true);
+      // all=true -> drafts and scheduled news are included for the admin
+      const res = await axios.get(
+        `${process.env.NEXT_PUBLIC_API_URL}/news?all=true`,
+      );
+      setAllNews(Array.isArray(res.data) ? res.data : []);
     } catch (error) {
       console.error("Fetch error:", error);
+      toast.error(getErrorMessage(error, "Could not load the news list."));
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchNews(selectedCategory);
-  }, [selectedCategory]);
+    fetchNews();
+  }, []);
+
+  const news =
+    selectedCategory === "all"
+      ? allNews
+      : allNews.filter(
+          (item) => slugify(item.category?.en || "") === selectedCategory,
+        );
 
   const handleDelete = async (id) => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      toast.error("You are not logged in. Please log in again.");
+      return;
+    }
+
     try {
-      const token = localStorage.getItem("token");
-
-      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/news/${id}`, {
-        method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      fetchNews(selectedCategory);
+      setDeletingId(id);
+      const res = await axios.delete(
+        `${process.env.NEXT_PUBLIC_API_URL}/news/${id}`,
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+      toast.success(res.data?.message || "News deleted successfully.");
+      setAllNews((prev) => prev.filter((item) => item._id !== id));
     } catch (error) {
       console.error("Delete error:", error);
+      toast.error(getErrorMessage(error, "Could not delete the news."));
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -131,16 +152,26 @@ export default function NewsList() {
               <th className="p-3">Image</th>
               <th className="p-3">Title</th>
               <th className="p-3">Category</th>
+              <th className="p-3">Status</th>
+              <th className="p-3">Publish date</th>
               <th className="p-3">Views</th>
               <th className="p-3 text-right">Actions</th>
             </tr>
           </thead>
 
           <tbody>
-            {news.length === 0 ? (
+            {loading ? (
+              [1, 2, 3, 4, 5].map((i) => (
+                <tr key={i} className="border-t">
+                  <td colSpan="8" className="p-3">
+                    <Skeleton className="h-14 w-full" />
+                  </td>
+                </tr>
+              ))
+            ) : news.length === 0 ? (
               <tr>
-                <td colSpan="6" className="p-5 text-center text-gray-500">
-                  No data found
+                <td colSpan="8" className="p-5 text-center text-gray-500">
+                  No news found in this category.
                 </td>
               </tr>
             ) : (
@@ -150,7 +181,7 @@ export default function NewsList() {
 
                   <td className="p-3">
                     <Image
-                      src={item.featuredImage?.[0]}
+                      src={item.featuredImage?.[0] || "/noimg.jpg"}
                       alt="news"
                       width={100}
                       height={70}
@@ -168,7 +199,23 @@ export default function NewsList() {
                     </span>
                   </td>
 
-                  <td className="p-3 text-sm text-gray-500">{item?.views}</td>
+                  <td className="p-3">
+                    <span
+                      className={`px-2 py-1 text-xs rounded ${
+                        STATUS_STYLE[statusLabel(item).toLowerCase()]
+                      }`}
+                    >
+                      {statusLabel(item)}
+                    </span>
+                  </td>
+
+                  <td className="p-3 text-xs text-gray-600 whitespace-nowrap">
+                    {item.publishedAt
+                      ? formatFullDateTime(item.publishedAt, "en")
+                      : "—"}
+                  </td>
+
+                  <td className="p-3 text-sm text-gray-500">{item?.views ?? 0}</td>
 
                   <td className="p-3 text-right">
                     <div className="flex justify-end gap-2">
@@ -191,15 +238,16 @@ export default function NewsList() {
 
                         <AlertDialogContent>
                           <AlertDialogHeader>
-                            <AlertDialogTitle>Confirm delete?</AlertDialogTitle>
+                            <AlertDialogTitle>Delete this news?</AlertDialogTitle>
                             <AlertDialogDescription>
-                              This action cannot be undone.
+                              &quot;{item.title?.bn}&quot; will be removed permanently. This cannot be undone.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
 
                           <AlertDialogFooter>
                             <AlertDialogCancel>Cancel</AlertDialogCancel>
                             <AlertDialogAction
+                              disabled={deletingId === item._id}
                               onClick={() => handleDelete(item._id)}
                             >
                               Delete
@@ -218,8 +266,10 @@ export default function NewsList() {
 
       {/* ================= MOBILE CARDS ================= */}
       <div className="md:hidden space-y-4">
-        {news.length === 0 ? (
-          <p className="text-center text-gray-500">No data found</p>
+        {loading ? (
+          [1, 2, 3].map((i) => <Skeleton key={i} className="h-28 w-full" />)
+        ) : news.length === 0 ? (
+          <p className="text-center text-gray-500">No news found in this category.</p>
         ) : (
           news.map((item, index) => (
             <div
@@ -228,7 +278,7 @@ export default function NewsList() {
             >
               <div className="flex gap-3">
                 <Image
-                  src={item.featuredImage?.[0]}
+                  src={item.featuredImage?.[0] || "/noimg.jpg"}
                   alt="news"
                   width={80}
                   height={60}
@@ -246,7 +296,12 @@ export default function NewsList() {
                       : item.category}
                   </p>
 
-                  <p className="text-xs text-gray-400 mt-1">{item.slug}</p>
+                  <p className="text-xs text-gray-400 mt-1">
+                    {statusLabel(item)}
+                    {item.publishedAt
+                      ? ` · ${formatFullDateTime(item.publishedAt, "en")}`
+                      : ""}
+                  </p>
                 </div>
               </div>
 
@@ -264,12 +319,27 @@ export default function NewsList() {
                     </button>
                   </Link>
 
-                  <button
-                    onClick={() => handleDelete(item._id)}
-                    className="text-xs px-2 py-1 bg-red-50 text-red-600 rounded"
-                  >
-                    Delete
-                  </button>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <button className="text-xs px-2 py-1 bg-red-50 text-red-600 rounded">
+                        {deletingId === item._id ? "Deleting..." : "Delete"}
+                      </button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Delete this news?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          &quot;{item.title?.bn}&quot; will be removed permanently. This cannot be undone.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => handleDelete(item._id)}>
+                          Delete
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                 </div>
               </div>
             </div>

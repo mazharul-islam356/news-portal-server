@@ -4,12 +4,15 @@ import { useLanguage } from "@/context/lagnguageContext";
 import { getTranslatedValue } from "@/hooks/getTranslatedValue";
 import { getLatestNews } from "@/service/newsApi";
 import { newsUrl } from "@/utils/newsHelpers";
+import { Skeleton } from "@/components/ui/skeleton";
+import { formatNewsTime, getNewsDate } from "@/utils/dateUtils";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
 export default function LatestNews() {
   const [latest, setLatest] = useState([]);
+  const [loading, setLoading] = useState(true);
   const { lang } = useLanguage();
 
   useEffect(() => {
@@ -19,6 +22,8 @@ export default function LatestNews() {
         setLatest(Array.isArray(data) ? data : []);
       } catch (error) {
         console.error("Error fetching latest news:", error);
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -47,6 +52,18 @@ export default function LatestNews() {
 
       {/* Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
+        {loading &&
+          [1, 2, 3, 4].map((i) => (
+            <div key={i} className="bg-white rounded-xs md:rounded-md overflow-hidden shadow-sm">
+              <Skeleton className="w-full h-40 sm:h-44 md:h-48 rounded-none" />
+              <div className="p-3 sm:p-4 space-y-2">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-3 w-full" />
+                <Skeleton className="h-3 w-1/3" />
+              </div>
+            </div>
+          ))}
         {latest.slice(0, 4).map((item, i) => (
           <div
             key={i}
@@ -56,7 +73,7 @@ export default function LatestNews() {
             <Link href={newsUrl(item)}>
               <div className="relative w-full h-40 sm:h-44 md:h-48 overflow-hidden">
                 <Image
-                  src={item?.featuredImage?.[0] || "/placeholder.jpg"}
+                  src={item?.featuredImage?.[0] || "/noimg.jpg"}
                   alt={getTranslatedValue(item?.title, lang) || "news"}
                   fill
                   className="object-cover group-hover:scale-105 transition duration-500"
@@ -85,7 +102,7 @@ export default function LatestNews() {
               {/* Footer */}
               <div className="flex items-center justify-between md:mt-2">
                 <span className="text-[11px] sm:text-xs text-gray-500">
-                  {item?.time || "Just now"}
+                  {formatNewsTime(getNewsDate(item), lang)}
                 </span>
 
                 <Link

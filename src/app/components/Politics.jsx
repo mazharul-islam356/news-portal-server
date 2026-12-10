@@ -3,9 +3,10 @@
 import { useLanguage } from "@/context/lagnguageContext";
 import { getTranslatedValue } from "@/hooks/getTranslatedValue";
 import { getNewsByCategory } from "@/service/newsApi";
-import { newsDisplayDate, newsUrl } from "@/utils/newsHelpers";
+import { newsUrl } from "@/utils/newsHelpers";
 import Image from "next/image";
 import Link from "next/link";
+import { formatNewsTime, getNewsDate } from "@/utils/dateUtils";
 import { useEffect, useState } from "react";
 
 export default function PoliticsPage() {
@@ -25,7 +26,7 @@ export default function PoliticsPage() {
         setPolitics(data);
       } catch (err) {
         console.error(err);
-        setError("Failed to load news");
+        setError({ en: "Could not load politics news. Please refresh the page.", bn: "রাজনীতির খবর লোড করা যায়নি। পেজটি রিফ্রেশ করুন।" });
       } finally {
         setLoading(false);
       }
@@ -73,7 +74,7 @@ export default function PoliticsPage() {
   // ---------------- ERROR ----------------
   if (error) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-10 text-red-500">{error}</div>
+      <div className="max-w-7xl mx-auto px-4 py-10 text-red-500">{error[lang]}</div>
     );
   }
 
@@ -99,7 +100,7 @@ export default function PoliticsPage() {
               <Link href={newsUrl(news)}>
                 <div className="relative w-full h-48 sm:h-56">
                   <Image
-                    src={news?.featuredImage?.[0] || "/placeholder.jpg"}
+                    src={news?.featuredImage?.[0] || "/noimg.jpg"}
                     fill
                     className="object-cover group-hover:scale-95 transition rounded-sm"
                     alt={getTranslatedValue(news?.title, lang)}
@@ -117,6 +118,10 @@ export default function PoliticsPage() {
                 <p className="text-gray-600 text-sm mt-2 line-clamp-3">
                   {getTranslatedValue(news?.content, lang)}
                 </p>
+
+                <p className="text-xs text-gray-500 mt-2">
+                  {formatNewsTime(getNewsDate(news), lang)}
+                </p>
               </div>
             </div>
           ))}
@@ -132,7 +137,7 @@ export default function PoliticsPage() {
             >
               <div className="relative w-full h-24 sm:h-28">
                 <Image
-                  src={news?.featuredImage?.[0] || "/placeholder.jpg"}
+                  src={news?.featuredImage?.[0] || "/noimg.jpg"}
                   fill
                   className="object-cover"
                   alt={getTranslatedValue(news?.title, lang)}
@@ -145,7 +150,7 @@ export default function PoliticsPage() {
                 </h4>
 
                 <p className="text-[10px] sm:text-xs mt-1 text-gray-500">
-                  {new Date(newsDisplayDate(news)).toLocaleDateString()}
+                  {formatNewsTime(getNewsDate(news), lang)}
                 </p>
               </div>
             </Link>

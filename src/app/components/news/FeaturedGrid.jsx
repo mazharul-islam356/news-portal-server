@@ -7,6 +7,9 @@ import { useEffect, useState } from "react";
 import { getNewsByCategory } from "@/service/newsApi";
 import { useLanguage } from "@/context/lagnguageContext";
 import { getTranslatedValue } from "@/hooks/getTranslatedValue";
+import Link from "next/link";
+import { newsUrl } from "@/utils/newsHelpers";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function FeaturedGrid() {
   const { lang } = useLanguage();
@@ -15,6 +18,7 @@ export default function FeaturedGrid() {
   const [business, setBusiness] = useState([]);
   const [corruption, setCorruption] = useState([]);
   const [world, setWorld] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const loadData = async () => {
@@ -33,6 +37,8 @@ export default function FeaturedGrid() {
         setWorld(worldData?.data || []);
       } catch (error) {
         console.error(error);
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -47,19 +53,20 @@ export default function FeaturedGrid() {
   return (
     <section className="bg-[#e9e3e3] py-8 mt-14">
       <div className="max-w-7xl mx-auto px-4 grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {loading &&
+          [1, 2, 3, 4].map((i) => (
+            <Skeleton key={i} className="md:h-32 h-20 rounded-xs bg-gray-300" />
+          ))}
         {data.map((item, index) => (
-          <div
+          <Link
+            href={newsUrl(item)}
             key={item?._id || index}
-            className="relative md:h-32 h-20 rounded-xs overflow-hidden group"
+            className="relative md:h-32 h-20 rounded-xs overflow-hidden group block"
           >
             {/* Background Image */}
             <Image
-              src={item?.featuredImage[0]}
-              alt={
-                typeof item?.description === "object"
-                  ? item?.description?.[lang]
-                  : item?.description
-              }
+              src={item?.featuredImage?.[0] || "/noimg.jpg"}
+              alt={getTranslatedValue(item?.title, lang) || "news"}
               fill
               className="object-cover group-hover:scale-105 transition duration-300"
             />
@@ -81,7 +88,7 @@ export default function FeaturedGrid() {
                 {getTranslatedValue(item?.content, lang)}
               </h3>
             </div>
-          </div>
+          </Link>
         ))}
       </div>
     </section>

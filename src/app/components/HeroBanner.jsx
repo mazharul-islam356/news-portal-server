@@ -13,38 +13,49 @@ import "swiper/css/navigation";
 import Image from "next/image";
 import { useLanguage } from "@/context/lagnguageContext";
 import { getTranslatedValue } from "@/hooks/getTranslatedValue";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function HeroSection() {
   const [breaking, setBreaking] = useState([]);
   const [featured, setFeatured] = useState([]);
+  const [loading, setLoading] = useState(true);
   const { lang } = useLanguage();
-  // breaking api
+
   useEffect(() => {
-    const fetchBreaking = async () => {
-      try {
-        const data = await getBreakingNews();
-        setBreaking(data);
-      } catch (error) {
-        console.error("Error fetching breaking news:", error);
-      }
+    const load = async () => {
+      // one failing request should not hide the other section
+      const [breakingRes, featuredRes] = await Promise.allSettled([
+        getBreakingNews(),
+        getFeaturedNews(),
+      ]);
+      if (breakingRes.status === "fulfilled")
+        setBreaking(Array.isArray(breakingRes.value) ? breakingRes.value : []);
+      if (featuredRes.status === "fulfilled")
+        setFeatured(Array.isArray(featuredRes.value) ? featuredRes.value : []);
+      setLoading(false);
     };
 
-    fetchBreaking();
+    load();
   }, []);
 
-  // featured api
-  useEffect(() => {
-    const fetchFeatured = async () => {
-      try {
-        const data = await getFeaturedNews();
-        setFeatured(data);
-      } catch (error) {
-        console.error("Error fetching featured news:", error);
-      }
-    };
-
-    fetchFeatured();
-  }, []);
+  if (loading) {
+    return (
+      <div className="grid max-w-7xl mx-auto grid-cols-1 lg:grid-cols-3 gap-6">
+        <Skeleton className="lg:col-span-2 w-full md:h-105 h-60 md:rounded-md rounded-none" />
+        <div className="flex flex-col gap-2 px-2 md:px-0">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="flex gap-3 p-2 border border-gray-100 rounded-lg">
+              <Skeleton className="md:w-28 md:h-20 w-24 h-16 flex-shrink-0" />
+              <div className="flex-1 space-y-2 py-2">
+                <Skeleton className="h-3 w-full" />
+                <Skeleton className="h-3 w-2/3" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   const t = {
     readMore: {
@@ -69,8 +80,8 @@ export default function HeroSection() {
                 <Image
                   width={1200}
                   height={800}
-                  alt={item.title.bn}
-                  src={item.featuredImage[0]}
+                  alt={getTranslatedValue(item.title, lang) || "news"}
+                  src={item.featuredImage?.[0] || "/noimg.jpg"}
                   className="w-full md:h-105 h-60 object-cover"
                 />
 
@@ -103,8 +114,8 @@ export default function HeroSection() {
               <Image
                 width={500}
                 height={500}
-                alt={item.title.bn}
-                src={item.featuredImage[0]}
+                alt={getTranslatedValue(item.title, lang) || "news"}
+                src={item.featuredImage?.[0] || "/noimg.jpg"}
                 className="md:w-28 md:h-20 w-24 h-16 object-cover md:rounded-sm rounded-xs flex-shrink-0"
               />
 

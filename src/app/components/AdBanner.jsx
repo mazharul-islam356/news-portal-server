@@ -17,7 +17,7 @@ export default function AdBanner({ imageUrl, link }) {
         {/* Clickable Ad */}
         <Link href={link || "#"} target="_blank" rel="noopener noreferrer">
           <Image
-            src={imageUrl || "/placeholder.jpg"}
+            src={imageUrl || "/noimg.jpg"}
             alt="Advertisement"
             fill
             className="object-cover"

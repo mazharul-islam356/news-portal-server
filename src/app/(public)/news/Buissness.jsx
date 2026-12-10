@@ -6,6 +6,7 @@ import React, { useEffect, useState } from "react";
 
 const Buissness = () => {
   const [business, setBusiness] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const loadData = async () => {
@@ -15,13 +16,13 @@ const Buissness = () => {
         setBusiness(data);
       } catch (error) {
         console.error(error);
+      } finally {
+        setLoading(false);
       }
     };
 
     loadData();
   }, []);
-
-  console.log("business news", business);
 
   const t = {
     title: {
@@ -32,7 +33,7 @@ const Buissness = () => {
 
   return (
     <div>
-      <NewsSection title={t} data={business} />
+      <NewsSection title={t} data={business} loading={loading} />
     </div>
   );
 };

@@ -7,11 +7,13 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/context/lagnguageContext";
 import Link from "next/link";
+import { formatNewsTime, getNewsDate } from "@/utils/dateUtils";
 
 export default function Entertainment() {
   const [entertainment, setEntertainment] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { lang } = useLanguage();
 
   useEffect(() => {
     const loadData = async () => {
@@ -23,7 +25,7 @@ export default function Entertainment() {
         setEntertainment(data);
       } catch (error) {
         console.error(error);
-        setError("Failed to load entertainment news");
+        setError({ en: "Could not load entertainment news. Please refresh the page.", bn: "বিনোদনের খবর লোড করা যায়নি। পেজটি রিফ্রেশ করুন।" });
       } finally {
         setLoading(false);
       }
@@ -33,7 +35,6 @@ export default function Entertainment() {
   }, []);
 
   const newsData = entertainment?.data || [];
-  const { lang } = useLanguage();
 
   const mainNews = newsData[0];
   const sideNews = newsData.slice(1, 4);
@@ -68,9 +69,7 @@ export default function Entertainment() {
   // ---------------- ERROR ----------------
   if (error) {
     return (
-      <div className="bg-gray-100 min-h-screen flex items-center justify-center text-red-500">
-        {error}
-      </div>
+      <div className="bg-gray-100 min-h-screen flex items-center justify-center text-red-500">{error[lang]}</div>
     );
   }
 
@@ -104,7 +103,7 @@ export default function Entertainment() {
 
                 <div className="w-full h-40 md:h-72">
                   <Image
-                    src={mainNews?.featuredImage?.[0]}
+                    src={mainNews?.featuredImage?.[0] || "/noimg.jpg"}
                     width={1000}
                     height={800}
                     className="rounded w-full h-full object-cover"
@@ -130,9 +129,14 @@ export default function Entertainment() {
                   alt=""
                   className="rounded-sm object-cover"
                 />
-                <p className="text-sm text-ellipsis line-clamp-2">
-                  {getTranslatedValue(news?.title, lang)}
-                </p>
+                <div>
+                  <p className="text-sm text-ellipsis line-clamp-2">
+                    {getTranslatedValue(news?.title, lang)}
+                  </p>
+                  <p className="text-[11px] text-gray-500 mt-1">
+                    {formatNewsTime(getNewsDate(news), lang)}
+                  </p>
+                </div>
               </Link>
             ))}
           </div>
@@ -155,6 +159,9 @@ export default function Entertainment() {
                 <h4 className="text-sm text-ellipsis line-clamp-1 font-medium mt-3">
                   {getTranslatedValue(news?.title, lang)}
                 </h4>
+                <p className="text-[11px] text-gray-500 mt-1">
+                  {formatNewsTime(getNewsDate(news), lang)}
+                </p>
               </Link>
             ))}
           </div>

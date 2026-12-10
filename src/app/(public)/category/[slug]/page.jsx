@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { formatNewsTime, getNewsDate } from "@/utils/dateUtils";
 import Image from "next/image";
 
 import AdBanner from "@/app/components/AdBanner";
@@ -16,7 +17,6 @@ export default function NewsPage() {
   const params = useParams();
 
   const slug = params?.slug;
-  console.log(slug);
   const { lang } = useLanguage();
 
   const [news, setNews] = useState([]);
@@ -25,7 +25,6 @@ export default function NewsPage() {
     const loadNews = async () => {
       try {
         const data = await getNewsByCategory(slug, "en");
-        console.log(data);
         setNews(data?.data || data || []);
       } catch (error) {
         console.log(error);
@@ -34,7 +33,6 @@ export default function NewsPage() {
 
     loadNews();
   }, [slug, lang]);
-  console.log(news);
   return (
     <div className="max-w-7xl mx-auto px-4 pb-10">
       <AdBanner imageUrl="/6211266836143166852.gif" />
@@ -82,7 +80,7 @@ export default function NewsPage() {
                   </span>
 
                   <span>
-                    {new Date(news[0]?.publishedAt).toLocaleDateString()}
+                    {formatNewsTime(getNewsDate(news[0]), lang)}
                   </span>
                 </div>
               </div>
@@ -124,7 +122,7 @@ export default function NewsPage() {
                       </span>
 
                       <span>
-                        {new Date(item?.publishedAt).toLocaleDateString()}
+                        {formatNewsTime(getNewsDate(item), lang)}
                       </span>
                     </div>
                   </div>
@@ -167,7 +165,7 @@ export default function NewsPage() {
                       </p>
 
                       <span className="text-xs text-gray-500">
-                        {new Date(item?.publishedAt).toLocaleDateString()}
+                        {formatNewsTime(getNewsDate(item), lang)}
                       </span>
                     </div>
                   </div>
