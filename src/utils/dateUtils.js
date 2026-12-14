@@ -30,11 +30,13 @@ export const getNewsDate = (item) =>
 
 const LOCALES = { bn: "bn-BD", en: "en-US" };
 
+const BN_DAY_PERIOD = { AM: "পূর্বাহ্ণ", PM: "অপরাহ্ণ" };
+
 /**
- * Time label for news cards, in the selected language.
- *  - under 1 minute: "এইমাত্র" / "Just now"
- *  - under 24 hours: "১৩ মিনিট আগে" / "13 minutes ago"
- *  - older: "১০ ডিসেম্বর ২০২৬" / "December 10, 2026"
+ * Date label for news cards: always the real publish date & time, in the
+ * selected language (no "just now" / "x hours ago").
+ *  - bn: "১৪ ডিসেম্বর ২০২৬, ৯:০৩ অপরাহ্ণ"
+ *  - en: "December 14, 2026, 9:03 PM"
  */
 export const formatNewsTime = (date, lang = "bn") => {
   if (!date) return "";
@@ -42,23 +44,27 @@ export const formatNewsTime = (date, lang = "bn") => {
   if (isNaN(d.getTime())) return "";
 
   const locale = LOCALES[lang] || LOCALES.bn;
-  const diffSec = Math.round((Date.now() - d.getTime()) / 1000);
 
-  if (diffSec >= 0 && diffSec < 60) {
-    return lang === "en" ? "Just now" : "এইমাত্র";
-  }
-
-  if (diffSec >= 0 && diffSec < 60 * 60 * 24) {
-    const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "always" });
-    if (diffSec < 3600) return rtf.format(-Math.floor(diffSec / 60), "minute");
-    return rtf.format(-Math.floor(diffSec / 3600), "hour");
-  }
-
-  return new Intl.DateTimeFormat(locale, {
+  const datePart = new Intl.DateTimeFormat(locale, {
     day: "numeric",
     month: "long",
     year: "numeric",
   }).format(d);
+
+  const timePart = new Intl.DateTimeFormat(locale, {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  })
+    .formatToParts(d)
+    .map((p) =>
+      lang === "bn" && p.type === "dayPeriod"
+        ? BN_DAY_PERIOD[p.value.toUpperCase()] || p.value
+        : p.value,
+    )
+    .join("");
+
+  return `${datePart}, ${timePart}`;
 };
 
 /** Full date + time, in the selected language (news details page, admin list). */
