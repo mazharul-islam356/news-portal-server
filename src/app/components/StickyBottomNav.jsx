@@ -1,16 +1,18 @@
 "use client";
 import { useLanguage } from "@/context/lagnguageContext";
 import { getTranslatedValue } from "@/hooks/getTranslatedValue";
-import { CalendarDays, Globe, Menu, Search, User, X } from "lucide-react";
+import { CalendarDays, Globe, Menu, Search, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import React, { useState } from "react";
-import Calendar from "react-calendar";
-import { toast } from "sonner";
+import React, { useCallback, useState } from "react";
+import SearchOverlay from "./news/SearchOverlay";
+import CalendarModal from "./news/CalendarModal";
 
 const StickyBottomNav = ({ categories }) => {
   const [open, setOpen] = useState(false);
-  const [value, setValue] = useState(new Date());
+  const [searchOpen, setSearchOpen] = useState(false);
+  const closeCalendar = useCallback(() => setOpen(false), []);
+  const closeSearch = useCallback(() => setSearchOpen(false), []);
   const { lang, toggleLanguage } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
 
@@ -28,10 +30,10 @@ const StickyBottomNav = ({ categories }) => {
     },
   };
 
-  const l = {
+  const s = {
     title: {
-      en: "Login",
-      bn: "লগইন",
+      en: "Search",
+      bn: "খুঁজুন",
     },
   };
   return (
@@ -57,10 +59,10 @@ const StickyBottomNav = ({ categories }) => {
         {/* Right Actions */}
         <div className="hidden lg:flex items-center  border-l border-gray-200">
           <button
-            onClick={() => {
-              toast.warning("In development!");
-            }}
-            className="px-6 py-5 border-r border-gray-200 hover:bg-gray-50"
+            onClick={() => setSearchOpen(true)}
+            aria-label={s.title[lang]}
+            title={s.title[lang]}
+            className="px-6 py-5 border-r border-gray-200 hover:bg-gray-50 hover:text-red-600 transition cursor-pointer"
           >
             <Search size={26} />
           </button>
@@ -76,32 +78,7 @@ const StickyBottomNav = ({ categories }) => {
             </button>
 
             {/* Modal */}
-            {open && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-                <div className="bg-white w-90 rounded-2xl shadow-2xl overflow-hidden">
-                  {/* Header */}
-                  <div className="p-4 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Image
-                        src="/newsportalLogo.png" // your brand logo
-                        alt="logo"
-                        width={50}
-                        height={50}
-                      />
-                    </div>
-
-                    <button onClick={() => setOpen(false)}>
-                      <X size={20} />
-                    </button>
-                  </div>
-
-                  {/* Calendar */}
-                  <div className="p-4">
-                    <Calendar onChange={setValue} value={value} />
-                  </div>
-                </div>
-              </div>
-            )}
+            <CalendarModal open={open} onClose={closeCalendar} />
           </>
 
           <button
@@ -112,16 +89,6 @@ const StickyBottomNav = ({ categories }) => {
             <span className="text-lg">
               {lang === "en" ? "বাংলা" : "English"}
             </span>
-          </button>
-
-          <button
-            onClick={() => {
-              toast.warning("In development!");
-            }}
-            className="px-6 py-5 border-r border-gray-200 flex items-center gap-2 hover:bg-gray-50"
-          >
-            <User size={22} />
-            <span className="text-lg"> {l.title[lang]}</span>
           </button>
 
           <>
@@ -190,6 +157,22 @@ const StickyBottomNav = ({ categories }) => {
 
           <div className="flex items-center gap-2">
             <button
+              onClick={() => setSearchOpen(true)}
+              aria-label={s.title[lang]}
+              className="px-1.5 mb-2 cursor-pointer hover:text-red-600"
+            >
+              <Search size={18} />
+            </button>
+
+            <button
+              onClick={() => setOpen(true)}
+              aria-label={c.title[lang]}
+              className="px-1.5 mb-2 cursor-pointer hover:text-red-600"
+            >
+              <CalendarDays size={18} />
+            </button>
+
+            <button
               onClick={toggleLanguage}
               className="border-r border-gray-200 flex items-center gap-0.5 mb-2 hover:bg-gray-50 cursor-pointer"
             >
@@ -251,6 +234,8 @@ const StickyBottomNav = ({ categories }) => {
           </div>
         </div>
       </nav>
+
+      <SearchOverlay open={searchOpen} onClose={closeSearch} />
     </div>
   );
 };

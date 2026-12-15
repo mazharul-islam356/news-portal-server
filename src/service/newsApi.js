@@ -25,3 +25,16 @@ export const getFeaturedNews = () => fetchData("/news/featured-news");
 export const getNewsByCategory = (category, lang = "bn") => {
   return fetchData(`/news/category?category=${category}&lang=${lang}`);
 };
+
+// Search news. params: { q, from, to, page, limit } (empty values are skipped)
+export const searchNews = (params = {}, config = {}) => {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== "") {
+      query.set(key, value);
+    }
+  });
+  return axiosInstance
+    .get(`/news/search?${query.toString()}`, config)
+    .then((res) => res.data);
+};

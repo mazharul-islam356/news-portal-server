@@ -93,3 +93,34 @@ export const getErrorMessage = (err, fallback = "Something went wrong. Please tr
     return "Cannot reach the server. Check your internet connection.";
   return fallback;
 };
+
+/** "YYYY-MM-DD" of a date in local time (used in the calendar → search link). */
+export const toDateParam = (date) => {
+  const d = date instanceof Date ? date : new Date(date);
+  if (isNaN(d.getTime())) return "";
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+
+/** Start & end (ISO) of a local "YYYY-MM-DD" day, or null when invalid. */
+export const dayRangeFromParam = (value) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
+  if (!m) return null;
+  const start = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 0, 0, 0, 0);
+  if (isNaN(start.getTime()) || start.getDate() !== Number(m[3])) return null;
+  const end = new Date(start);
+  end.setHours(23, 59, 59, 999);
+  return { start, end, from: start.toISOString(), to: end.toISOString() };
+};
+
+/** Long date only, e.g. "১৪ ডিসেম্বর ২০২৬, রবিবার" / "Sunday, December 14, 2026". */
+export const formatLongDate = (date, lang = "bn") => {
+  const d = date instanceof Date ? date : new Date(date);
+  if (isNaN(d.getTime())) return "";
+  return new Intl.DateTimeFormat(LOCALES[lang] || LOCALES.bn, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(d);
+};
