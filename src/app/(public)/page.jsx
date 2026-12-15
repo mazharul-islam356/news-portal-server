@@ -30,16 +30,16 @@ export default function HomePage() {
       <BreakingTicker />
 
       <HeroSection />
-      <AdBanner imageUrl="/1941257753831324090.jpg" />
+      <AdBanner imageUrl="/ads/ad-tea.gif" />
       <LatestNews />
       <Buissness />
       <PoliticsPage />
       <JatiyoPage />
-      <AdBanner2 imageUrl="/larevad.jpg" />
+      <AdBanner2 imageUrl="/ads/ad-oman-air.gif" />
       <World />
       <Entertainment />
       <National />
-      <AdBanner imageUrl="/15921561955530599699.gif" />
+      <AdBanner imageUrl="/ads/ad-bsrm.gif" />
 
       <FeaturedGrid />
       <ForYouSection />

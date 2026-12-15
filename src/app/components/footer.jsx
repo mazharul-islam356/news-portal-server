@@ -52,10 +52,6 @@ export default function Footer() {
       en: "All rights reserved.",
       bn: "সর্বস্বত্ব সংরক্ষিত।",
     },
-    developedBy: {
-      en: "Developed by",
-      bn: "ডেভেলপ করেছে",
-    },
   };
 
   const categories = {
@@ -137,10 +133,13 @@ export default function Footer() {
                 <MapPin size={16} /> {t.location[lang]}
               </p>
               <p className="flex items-center gap-2">
-                <Phone size={16} /> +880 1234-567890
+                <Phone size={16} />
+                <a href="tel:+8801877458965" className="hover:text-red-800">
+                  +01877458965
+                </a>
               </p>
               <p className="flex items-center gap-2">
-                <Mail size={16} /> info@newstoday.com
+                <Mail size={16} /> infonirvoybartanews@gmail.com
               </p>
             </div>
 
@@ -163,14 +162,9 @@ export default function Footer() {
         </div>
 
         {/* BOTTOM */}
-        <div className="border-t mt-10 pt-6 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500 gap-3">
+        <div className="border-t mt-10 pt-6 text-center text-sm text-gray-500">
           <p>
             © {new Date().getFullYear()} Nirvoybarta. {t.rights[lang]}
-          </p>
-
-          <p>
-            {t.developedBy[lang]}{" "}
-            <span className="text-red-800 font-medium">Mazharul Islam</span>
           </p>
         </div>
       </div>

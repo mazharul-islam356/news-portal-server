@@ -22,8 +22,9 @@ export default function AdBanner2({ imageUrl, link }) {
           <Image
             src={imageUrl}
             alt="Advertisement"
-            width={728}
+            width={970}
             height={90}
+            unoptimized
             className="
               mx-auto
               object-contain

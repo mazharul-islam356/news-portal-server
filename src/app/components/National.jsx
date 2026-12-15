@@ -26,17 +26,24 @@ export default function NewsSection() {
         setLoading(true);
         setError(null);
 
-        // 3 ta category ekshathe fetch
-        const [entertainmentData, corruptionData, nationalData] =
-          await Promise.all([
+        // 3 ta category ekshathe fetch — ekta fail korleo baki gula dekhabe
+        const [entertainmentRes, corruptionRes, nationalRes] =
+          await Promise.allSettled([
             getNewsByCategory("entertainment", "en"),
             getNewsByCategory("corruption", "en"),
             getNewsByCategory("national", "en"),
           ]);
 
-        setEntertainment(entertainmentData?.data || []);
-        setCorruption(corruptionData?.data || []);
-        setNational(nationalData?.data || []);
+        const pick = (res) =>
+          res.status === "fulfilled" ? res.value?.data || [] : [];
+
+        setEntertainment(pick(entertainmentRes));
+        setCorruption(pick(corruptionRes));
+        setNational(pick(nationalRes));
+
+        if ([entertainmentRes, corruptionRes, nationalRes].every((r) => r.status === "rejected")) {
+          throw new Error("All categories failed");
+        }
       } catch (error) {
         console.error(error);
         setError({ en: "Could not load news. Please refresh the page.", bn: "খবর লোড করা যায়নি। পেজটি রিফ্রেশ করুন।" });
@@ -48,15 +55,14 @@ export default function NewsSection() {
     loadData();
   }, []);
 
-  // ===== TOP BIG CARD =====
-  // sob category er 0 index data
-  const largeNews = [entertainment[3], corruption[1], national[0]].filter(
+  // API returns each category newest first (sorted by publish date).
+  // ===== TOP BIG CARD ===== latest news of each category
+  const largeNews = [entertainment[0], corruption[0], national[0]].filter(
     Boolean,
   );
 
-  // ===== BOTTOM SMALL CARD =====
-  // sob category er 1 index data
-  const smallNews = [entertainment[1], corruption[0], national[1]].filter(
+  // ===== BOTTOM SMALL CARD ===== second latest news of each category
+  const smallNews = [entertainment[1], corruption[1], national[1]].filter(
     Boolean,
   );
 
