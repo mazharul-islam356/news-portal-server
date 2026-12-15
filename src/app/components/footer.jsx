@@ -45,8 +45,8 @@ export default function Footer() {
       bn: "সাবস্ক্রাইব",
     },
     location: {
-      en: "Dhaka, Bangladesh",
-      bn: "ঢাকা, বাংলাদেশ",
+      en: "Banasree, Rampura, Dhaka",
+      bn: "বনশ্রী, রামপুরা, ঢাকা",
     },
     rights: {
       en: "All rights reserved.",
